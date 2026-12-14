@@ -1,0 +1,16 @@
+{
+  "spec_version": "1.0",
+  "max_line_bytes": 1048576,
+  "parity_cases": [
+    {
+      "name": "clean_ledger",
+      "csv": "Order_ID,Price_Each\n1001,19.99\n1002,49.95\n",
+      "expected_tier": "TIER_1_DETERMINISTIC"
+    },
+    {
+      "name": "inline_header_and_date_wipe",
+      "csv": "Order_ID,Price_Each\n1001,19.99\nOrder_ID,Price_Each\n2026-01-01,29.99\n",
+      "expected_tier": "TIER_3_HARD_REFUSAL"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+name: SilentDrift Web CI
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rust-and-wasm:
+    name: cargo test + wasm32 build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Run Rust unit tests
+        run: cargo test --workspace
+      - name: Verify wasm32-unknown-unknown release build
+        run: cargo build --release --target wasm32-unknown-unknown -p silentdrift-wasm
+      - name: Verify web/pkg WASM bundle is present
+        run: |
+          test -f web/pkg/silentdrift_wasm.js
+          test -f web/pkg/silentdrift_wasm_bg.wasm

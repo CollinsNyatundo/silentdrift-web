@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SilentDrift Web — Zero-Upload Browser CSV Forensics (WASM)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0b1020; color: #e5e7eb; max-width: 820px; margin: 2rem auto; padding: 0 1rem; }
+    .card { background: #131a2e; border: 1px solid #24304d; border-radius: 12px; padding: 1.5rem; margin-top: 1rem; }
+    pre { background: #070b16; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 6px; font-weight: 600; background: #1d4ed8; color: #fff; }
+  </style>
+</head>
+<body>
+  <h1>SilentDrift Web <span class="badge">Zero-Upload WASM</span></h1>
+  <p>Scan multi-GB CSV ledgers 100% locally in your browser Web Worker. Zero bytes ever leave your machine.</p>
+  <div class="card">
+    <input id="fileInput" type="file" accept=".csv,text/csv" />
+    <p id="status">Select a CSV file to run local O(N) SilentDrift forensics.</p>
+    <pre id="output">{}</pre>
+  </div>
+  <script type="module">
+    const worker = new Worker("./worker.js", { type: "module" });
+    const statusEl = document.getElementById("status");
+    const outputEl = document.getElementById("output");
+    document.getElementById("fileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      statusEl.textContent = `Scanning ${file.name} locally...`;
+      worker.postMessage({ file });
+    });
+    worker.onmessage = (ev) => {
+      const msg = ev.data;
+      if (msg.type === "progress") {
+        const pct = Math.round((msg.bytesProcessed / Math.max(msg.totalBytes, 1)) * 100);
+        statusEl.textContent = `Scanning locally: ${pct}% (${msg.bytesProcessed.toLocaleString()} bytes)`;
+      } else if (msg.type === "done") {
+        statusEl.textContent = `Complete: ${msg.summary.adjudication_tier} (${msg.summary.row_count.toLocaleString()} rows)`;
+        outputEl.textContent = JSON.stringify(msg.summary, null, 2);
+      } else if (msg.type === "error") {
+        statusEl.textContent = `Error: ${msg.message}`;
+      }
+    };
+  </script>
+</body>
+</html>

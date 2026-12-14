@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/silentdrift-core-rs",
+    "crates/silentdrift-wasm",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "PolyForm-Noncommercial-1.0.0"
+authors = ["Collins Nyatundo Nyagaka <cnyagakan@gmail.com>"]
