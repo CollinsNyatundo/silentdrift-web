@@ -11,6 +11,36 @@
       "name": "inline_header_and_date_wipe",
       "csv": "Order_ID,Price_Each\n1001,19.99\nOrder_ID,Price_Each\n2026-01-01,29.99\n",
       "expected_tier": "TIER_3_HARD_REFUSAL"
+    },
+    {
+      "name": "empty_csv",
+      "csv": "",
+      "expected_tier": "TIER_3_HARD_REFUSAL"
+    },
+    {
+      "name": "header_only_csv",
+      "csv": "Order_ID,Price_Each\n",
+      "expected_tier": "TIER_3_HARD_REFUSAL"
+    },
+    {
+      "name": "multiline_quoted_valid",
+      "csv": "Order_ID,Notes,Price_Each\n1001,\"Line 1\nLine 2\",19.99\n1002,\"OK\",29.95\n",
+      "expected_tier": "TIER_1_DETERMINISTIC"
+    },
+    {
+      "name": "bom_inline_header_and_blank_row",
+      "csv": "\ufeffOrder_ID,Price_Each\n1001,19.99\n\n\ufeffOrder_ID,Price_Each\n1002,29.99\n",
+      "expected_tier": "TIER_3_HARD_REFUSAL"
+    },
+    {
+      "name": "float32_quantization_tier2",
+      "csv": "Order_ID,Price_Each\n1001,19.989999771118164\n1002,29.950000762939453\n",
+      "expected_tier": "TIER_2_PROBABILISTIC"
+    },
+    {
+      "name": "clean_3dec_kwd_ledger",
+      "csv": "Order_ID,Price_Each\n1001,19.995\n1002,1.0009765625\n",
+      "expected_tier": "TIER_1_DETERMINISTIC"
     }
   ]
 }

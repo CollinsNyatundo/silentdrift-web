@@ -15,7 +15,7 @@ export interface InitOutput {
     readonly memory: WebAssembly.Memory;
     readonly __wbg_wasmcsvscanner_free: (a: number, b: number) => void;
     readonly wasmcsvscanner_finish: (a: number) => [number, number, number, number];
-    readonly wasmcsvscanner_new: (a: number) => number;
+    readonly wasmcsvscanner_new: (a: number) => [number, number, number];
     readonly wasmcsvscanner_push_chunk: (a: number, b: number, c: number) => [number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __externref_table_dealloc: (a: number) => void;

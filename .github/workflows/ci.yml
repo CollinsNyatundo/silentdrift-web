@@ -16,7 +16,7 @@ on:
 
 jobs:
   rust-and-wasm:
-    name: cargo test + wasm32 build
+    name: cargo test + wasm32 bindgen build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -24,11 +24,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
-      - name: Run Rust unit tests
+      - name: Run Rust unit & parity tests
         run: cargo test --workspace
-      - name: Verify wasm32-unknown-unknown release build
+      - name: Build wasm32-unknown-unknown release binary
         run: cargo build --release --target wasm32-unknown-unknown -p silentdrift-wasm
-      - name: Verify web/pkg WASM bundle is present
+      - name: Install wasm-bindgen-cli (pinned to Cargo.lock)
         run: |
+          WBG_VER=$(python3 -c 'import tomllib; d=tomllib.load(open("Cargo.lock","rb")); print(next(p["version"] for p in d["package"] if p["name"]=="wasm-bindgen"))')
+          cargo install wasm-bindgen-cli --version "$WBG_VER" --locked
+      - name: Regenerate web/pkg WASM bundle and verify
+        run: |
+          wasm-bindgen --target web --out-dir web/pkg target/wasm32-unknown-unknown/release/silentdrift_wasm.wasm
           test -f web/pkg/silentdrift_wasm.js
           test -f web/pkg/silentdrift_wasm_bg.wasm

@@ -37,7 +37,10 @@ export class WasmCsvScanner {
      */
     constructor(delimiter) {
         const ret = wasm.wasmcsvscanner_new(isLikeNone(delimiter) ? 0xFFFFFF : delimiter);
-        this.__wbg_ptr = ret;
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
         WasmCsvScannerFinalization.register(this, this.__wbg_ptr, this);
         return this;
     }
